@@ -42,6 +42,29 @@
 			opacity: 0.8;
 		}
 
+		table.sortable .sort-button {
+			font: inherit;
+			font-weight: 600;
+			color: inherit;
+			background: none;
+			border: 0;
+			padding: 0;
+			cursor: pointer;
+		}
+
+		table.sortable .sort-button::after {
+			content: " \2195";
+			color: #6a737d;
+		}
+
+		table.sortable th[aria-sort="ascending"] .sort-button::after {
+			content: " \25B2";
+		}
+
+		table.sortable th[aria-sort="descending"] .sort-button::after {
+			content: " \25BC";
+		}
+
 		@media (max-width: 767px) {
 			.markdown-body {
 				padding: 15px;
@@ -65,6 +88,10 @@
 	       {{ content | replace: "<!-- keyword-cloud -->", keyword_cloud }}
 	     {% else %}
 	       {{ content }}
+	     {% endif %}
+
+	     {% if content contains 'class="sortable"' %}
+	       <script src="{{ '/assets/sortable-table.js' | relative_url }}"></script>
 	     {% endif %}
 
 	     <footer>

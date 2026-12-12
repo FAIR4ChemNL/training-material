@@ -85,7 +85,8 @@ the [schema.org validator](https://validator.schema.org/).
 
    This runs [scripts/update_indexes.py](scripts/update_indexes.py), which creates these files
    from the YAML headers of all pages. The `keywords/` folder is fully generated, so do not edit
-   the files in it by hand. It needs Python 3 with [PyYAML](https://pypi.org/project/PyYAML/),
+   the files in it by hand. `materials/index.md` is written as a table of number and title, which
+   [assets/sortable-table.js](assets/sortable-table.js) makes sortable by clicking a column header. It needs Python 3 with [PyYAML](https://pypi.org/project/PyYAML/),
    see [Setting up Python](#setting-up-python) below. Use `make force` to regenerate the files even if
    no page changed, or `make PYTHON=/path/to/python` to use a specific Python.
 5. Commit the new page together with the updated index files, keyword pages and sitemap.

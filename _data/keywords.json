@@ -52,7 +52,7 @@
   {
     "keyword": "identifier",
     "slug": "identifier",
-    "count": 1
+    "count": 2
   },
   {
     "keyword": "identifiers",
@@ -67,6 +67,11 @@
   {
     "keyword": "InChIKey",
     "slug": "inchikey",
+    "count": 1
+  },
+  {
+    "keyword": "instrument",
+    "slug": "instrument",
     "count": 1
   },
   {

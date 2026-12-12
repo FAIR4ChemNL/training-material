@@ -77,6 +77,20 @@ def write_index(folder, title, pages):
     (ROOT / folder / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def write_table_index(folder, title, pages):
+    """Write the index as a table (number, title), sorted by number.
+
+    The `{: .sortable}` line is a kramdown attribute that gives the table the
+    class "sortable"; assets/sortable-table.js then makes the columns sortable.
+    """
+    lines = [f"# {title}", "", "| # | Title |", "|--:|:------|"]
+    for path, name, _ in pages:
+        cell = md_escape(name).replace("|", "\\|")
+        lines.append(f"| {path.stem} | [{cell}]({path.name}) |")
+    lines.append("{: .sortable}")
+    (ROOT / folder / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def write_keywords(sections):
     # group keywords case-insensitively: slug -> {folder: [pages]}
     groups, spellings = {}, {}
@@ -155,7 +169,10 @@ def main():
     sections = []
     for folder, title in SECTIONS:
         pages = collect(folder)
-        write_index(folder, title, pages)
+        if folder == "materials":
+            write_table_index(folder, title, pages)
+        else:
+            write_index(folder, title, pages)
         sections.append((folder, pages))
         print(f"{folder}: {len(pages)} pages")
     write_sitemap(sections)
