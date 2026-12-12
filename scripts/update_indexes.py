@@ -91,14 +91,16 @@ def md_table_cell(text):
     return md_escape(text).replace("|", "\\|")
 
 
-def write_table_index(folder, title, header, rows):
+def write_table_index(folder, title, header, rows, descending=False):
     """Write the index as a sortable table.
 
     header is a list of (column title, alignment) with alignment "left" or
     "right"; rows are lists of cell texts in Markdown, already sorted by the
-    first column. The `{: .sortable}` line is a kramdown attribute that gives
-    the table the class "sortable"; assets/sortable-table.js then makes the
-    columns sortable.
+    first column (ascending, or descending if descending is true). The
+    `{: .sortable}` line is a kramdown attribute that gives the table the
+    class "sortable"; assets/sortable-table.js then makes the columns sortable.
+    For a descending table it also sets data-sort-order="descending", so the
+    script knows the initial order.
     """
     align = {"left": ":---", "right": "--:"}
     lines = [
@@ -108,7 +110,7 @@ def write_table_index(folder, title, header, rows):
         "|" + "|".join(align[a] for _, a in header) + "|",
     ]
     lines += ["| " + " | ".join(row) + " |" for row in rows]
-    lines.append("{: .sortable}")
+    lines.append('{: .sortable data-sort-order="descending"}' if descending else "{: .sortable}")
     (ROOT / folder / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -124,13 +126,17 @@ def format_dates(start, end):
 
 
 def write_events_index(pages):
-    # by start date, events without a date (e.g. delivered on request) last
-    pages = sorted(pages, key=lambda p: (p[3] is None, p[3] or "", sort_key(p[0])))
+    # furthest in the future first, events without a date (e.g. delivered on
+    # request) last; events with the same start date by number
+    dated = sorted((p for p in pages if p[3]), key=lambda p: sort_key(p[0]))
+    dated.sort(key=lambda p: p[3], reverse=True)  # stable: keeps the number order
+    pages = dated + [p for p in pages if not p[3]]
     rows = [
         [format_dates(start, end), f"[{md_table_cell(name)}]({path.name})"]
         for path, name, _, start, end in pages
     ]
-    write_table_index("events", "Events", [("Dates", "left"), ("Title", "left")], rows)
+    write_table_index("events", "Events", [("Dates", "left"), ("Title", "left")], rows,
+                      descending=True)
 
 
 def write_keywords(sections):

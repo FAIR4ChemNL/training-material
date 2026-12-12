@@ -308,5 +308,15 @@
   <priority>1.00</priority>
   <changefreq>monthly</changefreq>
 </url>
+<url>
+  <loc>https://fair4chemnl.github.io/training-material/events/10</loc>
+  <priority>1.00</priority>
+  <changefreq>monthly</changefreq>
+</url>
+<url>
+  <loc>https://fair4chemnl.github.io/training-material/events/11</loc>
+  <priority>1.00</priority>
+  <changefreq>monthly</changefreq>
+</url>
 
 </urlset>

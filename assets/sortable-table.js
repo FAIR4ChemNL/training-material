@@ -2,8 +2,9 @@
 // Click once for ascending, again for descending. Columns whose cells are all
 // numbers sort numerically; other columns sort alphabetically (ISO dates
 // sort correctly this way). Empty cells always go last.
-// The table is expected to be generated sorted ascending by its first column;
-// without JavaScript it simply stays in that order.
+// The table is expected to be generated sorted by its first column: ascending,
+// or descending if the table has data-sort-order="descending". Without
+// JavaScript it simply stays in that order.
 (function () {
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -45,7 +46,8 @@
         th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
       });
     });
-    headers[0].setAttribute("aria-sort", "ascending");
+    var initial = table.getAttribute("data-sort-order") === "descending" ? "descending" : "ascending";
+    headers[0].setAttribute("aria-sort", initial);
   }
 
   document.querySelectorAll("table.sortable").forEach(makeSortable);

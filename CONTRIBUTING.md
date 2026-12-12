@@ -75,8 +75,9 @@ the [schema.org validator](https://validator.schema.org/).
 
    The `name` is required: it is used as the title in the index pages. The `keywords` are optional,
    but recommended (see above). For events, `startDate` and `endDate` (quoted, `YYYY-MM-DD`; for a
-   one-day event both the same) are shown in the events index, which is sorted by start date;
-   leave them out for events without a fixed date, such as workshops delivered on request.
+   one-day event both the same) are shown in the events index, which lists the events furthest in
+   the future first; leave them out for events without a fixed date, such as workshops delivered on
+   request.
 3. Below the YAML header, add the human-readable content: a title, a list with the URL
    (as a Markdown link, e.g. `* URL: [https://example.org/](https://example.org/)`),
    for events also the `When:` and `Where:`, and the description.
