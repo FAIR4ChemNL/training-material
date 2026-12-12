@@ -1,6 +1,7 @@
 // Makes every <table class="sortable"> sortable by clicking a column header.
 // Click once for ascending, again for descending. Columns whose cells are all
-// numbers sort numerically; other columns sort alphabetically.
+// numbers sort numerically; other columns sort alphabetically (ISO dates
+// sort correctly this way). Empty cells always go last.
 // The table is expected to be generated sorted ascending by its first column;
 // without JavaScript it simply stays in that order.
 (function () {
@@ -11,10 +12,9 @@
   }
 
   function isNumeric(rows, index) {
-    return rows.every(function (row) {
-      var v = cellValue(row, index);
-      return v !== "" && !isNaN(Number(v));
-    });
+    var values = rows.map(function (row) { return cellValue(row, index); })
+      .filter(function (v) { return v !== ""; });
+    return values.length > 0 && values.every(function (v) { return !isNaN(Number(v)); });
   }
 
   function makeSortable(table) {
@@ -36,6 +36,7 @@
         var numeric = isNumeric(rows, index);
         rows.sort(function (a, b) {
           var x = cellValue(a, index), y = cellValue(b, index);
+          if (x === "" || y === "") return (x === "") - (y === ""); // empty cells always last
           var c = numeric ? Number(x) - Number(y) : collator.compare(x, y);
           return ascending ? c : -c;
         });

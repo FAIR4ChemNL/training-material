@@ -1,7 +1,7 @@
 # Materials
 
 | # | Title |
-|--:|:------|
+|--:|:---|
 | 1 | [Data licenses](1.md) |
 | 2 | [Data management in Medicinal Chemistry](2.md) |
 | 3 | [NFDI4Chem Knowledge Base](3.md) |

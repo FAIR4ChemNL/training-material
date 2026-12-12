@@ -67,12 +67,16 @@ the [schema.org validator](https://validator.schema.org/).
      "@id": https://www.nwo.nl/en/meetings/nwo-life2026
      description: "NWO Life is an annual scientific conference for Life scientists that offers inspiration in several ways: enjoy sessions..."
      name: "NWO Life2026"
+     startDate: "2026-05-28"
+     endDate: "2026-05-29"
      url: https://www.nwo.nl/en/meetings/nwo-life2026
    ---
    ```
 
    The `name` is required: it is used as the title in the index pages. The `keywords` are optional,
-   but recommended (see above).
+   but recommended (see above). For events, `startDate` and `endDate` (quoted, `YYYY-MM-DD`; for a
+   one-day event both the same) are shown in the events index, which is sorted by start date;
+   leave them out for events without a fixed date, such as workshops delivered on request.
 3. Below the YAML header, add the human-readable content: a title, a list with the URL
    (as a Markdown link, e.g. `* URL: [https://example.org/](https://example.org/)`),
    for events also the `When:` and `Where:`, and the description.
@@ -85,8 +89,9 @@ the [schema.org validator](https://validator.schema.org/).
 
    This runs [scripts/update_indexes.py](scripts/update_indexes.py), which creates these files
    from the YAML headers of all pages. The `keywords/` folder is fully generated, so do not edit
-   the files in it by hand. `materials/index.md` is written as a table of number and title, which
-   [assets/sortable-table.js](assets/sortable-table.js) makes sortable by clicking a column header. It needs Python 3 with [PyYAML](https://pypi.org/project/PyYAML/),
+   the files in it by hand. `materials/index.md` and `events/index.md` are written as tables (number or
+   dates, and title), which [assets/sortable-table.js](assets/sortable-table.js) makes sortable by
+   clicking a column header. It needs Python 3 with [PyYAML](https://pypi.org/project/PyYAML/),
    see [Setting up Python](#setting-up-python) below. Use `make force` to regenerate the files even if
    no page changed, or `make PYTHON=/path/to/python` to use a specific Python.
 5. Commit the new page together with the updated index files, keyword pages and sitemap.

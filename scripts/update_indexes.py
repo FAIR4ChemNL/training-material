@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Regenerate sitemap.xml, events/index.md, materials/index.md and keywords/.
 
-The list of pages, their titles and keywords are taken from the YAML front
-matter (trainingMaterial.name and trainingMaterial.keywords) of events/*.md
+The list of pages, their titles, keywords and (for events) dates are taken
+from the YAML front matter (trainingMaterial.name, trainingMaterial.keywords,
+trainingMaterial.startDate and trainingMaterial.endDate) of events/*.md
 and materials/*.md, excluding the index.md files in those folders.
 
 The keywords/ folder is fully generated: it gets an index.md listing all
@@ -50,8 +51,24 @@ def collect(folder):
         name = meta.get("name")
         if not name:
             raise ValueError(f"{path}: missing trainingMaterial.name in YAML")
-        pages.append((path, str(name).strip(), parse_keywords(meta.get("keywords"))))
+        pages.append((
+            path,
+            str(name).strip(),
+            parse_keywords(meta.get("keywords")),
+            parse_date(meta.get("startDate"), path),
+            parse_date(meta.get("endDate"), path),
+        ))
     return pages
+
+
+def parse_date(value, path):
+    """startDate/endDate as an ISO date string (YYYY-MM-DD), or None."""
+    if value is None or value == "":
+        return None
+    text = str(value).strip()  # PyYAML turns unquoted dates into date objects
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        raise ValueError(f"{path}: date {text!r} is not of the form YYYY-MM-DD")
+    return text
 
 
 def parse_keywords(value):
@@ -70,25 +87,50 @@ def md_escape(text):
     return text.replace("[", "\\[").replace("]", "\\]")
 
 
-def write_index(folder, title, pages):
-    lines = [f"# {title}", ""]
-    for path, name, _ in pages:
-        lines.append(f"* [{md_escape(name)}]({path.name})")
-    (ROOT / folder / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+def md_table_cell(text):
+    return md_escape(text).replace("|", "\\|")
 
 
-def write_table_index(folder, title, pages):
-    """Write the index as a table (number, title), sorted by number.
+def write_table_index(folder, title, header, rows):
+    """Write the index as a sortable table.
 
-    The `{: .sortable}` line is a kramdown attribute that gives the table the
-    class "sortable"; assets/sortable-table.js then makes the columns sortable.
+    header is a list of (column title, alignment) with alignment "left" or
+    "right"; rows are lists of cell texts in Markdown, already sorted by the
+    first column. The `{: .sortable}` line is a kramdown attribute that gives
+    the table the class "sortable"; assets/sortable-table.js then makes the
+    columns sortable.
     """
-    lines = [f"# {title}", "", "| # | Title |", "|--:|:------|"]
-    for path, name, _ in pages:
-        cell = md_escape(name).replace("|", "\\|")
-        lines.append(f"| {path.stem} | [{cell}]({path.name}) |")
+    align = {"left": ":---", "right": "--:"}
+    lines = [
+        f"# {title}",
+        "",
+        "| " + " | ".join(name for name, _ in header) + " |",
+        "|" + "|".join(align[a] for _, a in header) + "|",
+    ]
+    lines += ["| " + " | ".join(row) + " |" for row in rows]
     lines.append("{: .sortable}")
     (ROOT / folder / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_materials_index(pages):
+    rows = [[path.stem, f"[{md_table_cell(name)}]({path.name})"] for path, name, *_ in pages]
+    write_table_index("materials", "Materials", [("#", "right"), ("Title", "left")], rows)
+
+
+def format_dates(start, end):
+    if not start:
+        return ""
+    return start if not end or end == start else f"{start} – {end}"
+
+
+def write_events_index(pages):
+    # by start date, events without a date (e.g. delivered on request) last
+    pages = sorted(pages, key=lambda p: (p[3] is None, p[3] or "", sort_key(p[0])))
+    rows = [
+        [format_dates(start, end), f"[{md_table_cell(name)}]({path.name})"]
+        for path, name, _, start, end in pages
+    ]
+    write_table_index("events", "Events", [("Dates", "left"), ("Title", "left")], rows)
 
 
 def write_keywords(sections):
@@ -135,7 +177,7 @@ def write_keywords(sections):
             if not pages:
                 continue
             lines += ["", f"## {title}", ""]
-            for path, name, _ in pages:
+            for path, name, *_ in pages:
                 lines.append(f"* [{md_escape(name)}](../{folder}/{path.name})")
         lines += ["", "[All keywords](index.md)"]
         (KEYWORDS_DIR / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -170,9 +212,9 @@ def main():
     for folder, title in SECTIONS:
         pages = collect(folder)
         if folder == "materials":
-            write_table_index(folder, title, pages)
+            write_materials_index(pages)
         else:
-            write_index(folder, title, pages)
+            write_events_index(pages)
         sections.append((folder, pages))
         print(f"{folder}: {len(pages)} pages")
     write_sitemap(sections)
